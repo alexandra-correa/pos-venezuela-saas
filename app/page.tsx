@@ -95,7 +95,25 @@ export default function POSPage() {
         <div className="flex items-center gap-3">
           <div className="bg-emerald-500/20 text-emerald-400 p-2 rounded-lg font-bold">POS VZLA</div>
           <div><h1 className="font-bold text-lg">{orgName}</h1><p className="text-xs text-slate-400">Facturacion Digital SENIAT</p></div>
+          {lastInvoice && (
+        <div className="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
+          <div className="bg-slate-900 border border-slate-700 rounded-2xl max-w-sm w-full p-6 space-y-4">
+            <h3 className="text-emerald-400 font-bold text-lg">Venta Registrada!</h3>
+            <div className="text-xs text-slate-300 bg-slate-950 p-3 rounded-lg font-mono space-y-1">
+              <div>Factura: {lastInvoice.invoice_number}</div>
+              <div>Cliente: {lastInvoice.customer_name} ({lastInvoice.customer_rif})</div>
+              <div>Tasa BCV: Bs. {lastInvoice.exchange_rate}</div>
+              <div>Total: ${Number(lastInvoice.total_usd).toFixed(2)} (Bs. {Number(lastInvoice.total_bs).toFixed(2)})</div>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <button onClick={() => window.print()} className="bg-slate-800 hover:bg-slate-700 py-2 rounded-lg font-bold text-xs">Imprimir Ticket</button>
+              <a href={`whhttps://wa.me/?text=${encodeURIComponent(`*FACTURA ${lastInvoice.invoice_number}*\nCliente: ${lastInvoice.customer_name}\nTasa BCV: Bs. ${lastInvoice.exchange_rate}\nTotal: ${Number(lastInvoice.total_usd).toFixed(2)} (Bs. ${Number(lastInvoice.total_bs).toFixed(2)})`)}`.replace('whhttps','https')} target="_blank" className="bg-emerald-600 text-center py-2 rounded-lg font-bold text-xs">Enviar WhatsApp</a>
+            </div>
+            <button onClick={() => setLastInvoice(null)} className="w-full bg-slate-800 py-2 rounded-lg font-bold text-xs">Nueva Venta</button>
+          </div>
         </div>
+      )|
+    </div>
         <div className="flex items-center gap-3 bg-slate-800 px-4 py-2 rounded-xl border border-slate-700">
           <span className="text-xs font-semibold text-slate-400">Tasa BCV: Bs.</span>
           <input type="number" step="0.01" value={bcvRate} onChange={(e) => updateBcvRate(parseFloat(e.target.value) || 1)} className="w-24 bg-slate-900 border border-slate-600 rounded px-2 py-1 text-right font-mono font-bold text-emerald-400" />
