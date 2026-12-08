@@ -20,7 +20,7 @@ export default function POSPage() {
   const [payPagoMovilBs, setPayPagoMovilBs] = useState('');
   const [payPuntoBs, setPayPuntoBs] = useState('');
   const [lastInvoice, setLastInvoice] = useState<any>(null);
-  async function syncBcv(){ try { const r=await fetch("https://dolarapi.com"); const d=await r.json(); if(d?.promedio){ await updateBcvRate(Number(d.promedio.toFixed(2))); } } catch(e){} loadInitialData(); } useEffect(() => { syncBcv(); }, []);
+  async function syncBcv() { await loadInitialData(); try { const r = await fetch("/api/bcv"); const d = await r.json(); if (d?.rate) { const v = Number(Number(d.rate).toFixed(2)); setBcvRate(v); await supabase.from("organizations").update({ bcv_rate: v }).eq("id", ORG_ID); } } catch (e) {} } useEffect(() => { syncBcv(); }, []);
 
   async function loadInitialData() {
     setLoading(true);
